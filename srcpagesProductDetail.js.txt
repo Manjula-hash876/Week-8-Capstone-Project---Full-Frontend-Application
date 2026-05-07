@@ -1,0 +1,158 @@
+import React, { useEffect, useState, useContext } from "react";
+import { useParams } from "react-router-dom";
+import { fetchProductById } from "../services/api";
+import { CartContext } from "../contexts/CartContext";
+
+function ProductDetail() {
+  const { id } = useParams();
+  const { addToCart } = useContext(CartContext);
+
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [adding, setAdding] = useState(false);
+
+  // 🔌 Fetch product by ID (API integration requirement)
+  useEffect(() => {
+    const loadProduct = async () => {
+      try {
+        setLoading(true);
+        const data = await fetchProductById(id);
+        setProduct(data);
+      } catch (err) {
+        setError("Failed to load product details.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProduct();
+  }, [id]);
+
+  // 🛒 Add to cart handler
+  const handleAddToCart = async () => {
+    setAdding(true);
+
+    await addToCart({
+      id: product.id,
+      title: product.title,
+      price: product.price,
+      image: product.image
+    });
+
+    setTimeout(() => setAdding(false), 500);
+  };
+
+  // ⏳ Loading state
+  if (loading) {
+    return (
+      <div style={{ textAlign: "center", marginTop: "50px" }}>
+        <h2>Loading product...</h2>
+      </div>
+    );
+  }
+
+  // ❌ Error state
+  if (error) {
+    return (
+      <div style={{ textAlign: "center", marginTop: "50px", color: "red" }}>
+        <h2>{error}</h2>
+      </div>
+    );
+  }
+
+  // 🚨 Safety check
+  if (!product) return null;
+
+  return (
+    <div className="product-detail-container">
+      <div className="product-detail-card">
+
+        {/* 🖼️ Product Image */}
+        <div className="product-image">
+          <img src={product.image} alt={product.title} />
+        </div>
+
+        {/* 📦 Product Info */}
+        <div className="product-info">
+          <h2>{product.title}</h2>
+
+          <p className="category">{product.category}</p>
+
+          <p className="description">{product.description}</p>
+
+          {/* ⭐ Rating */}
+          <div className="rating">
+            {"★".repeat(Math.round(product.rating.rate))}
+            <span> ({product.rating.count})</span>
+          </div>
+
+          {/* 💰 Price */}
+          <h3>${product.price}</h3>
+
+          {/* 🛒 Add to Cart */}
+          <button
+            onClick={handleAddToCart}
+            disabled={adding}
+            className="add-to-cart-btn"
+          >
+            {adding ? "Adding..." : "Add to Cart"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default ProductDetail;
+
+
+
+
+
+
+
+
+
+.product-detail-container {
+  padding: 20px;
+}
+
+.product-detail-card {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+  border: 1px solid #ddd;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+.product-image img {
+  width: 300px;
+  height: auto;
+  object-fit: contain;
+}
+
+.product-info {
+  flex: 1;
+}
+
+.category {
+  color: gray;
+}
+
+.description {
+  margin: 10px 0;
+}
+
+.rating {
+  margin: 10px 0;
+}
+
+.add-to-cart-btn {
+  padding: 10px 15px;
+  background: black;
+  color: white;
+  border: none;
+  cursor: pointer;
+}

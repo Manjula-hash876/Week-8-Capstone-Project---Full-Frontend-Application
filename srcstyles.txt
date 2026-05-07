@@ -1,0 +1,193 @@
+/* 🌍 Global Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* 🧱 App Background */
+body {
+  background-color: #f5f5f5;
+  color: #222;
+}
+
+/* 🔗 Links */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* 🧭 Container */
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: auto;
+}
+
+/* 🛍️ Product Grid */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+
+/* 🧾 Buttons */
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  transition: 0.2s ease;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+/* 🧃 Primary Button */
+.btn-primary {
+  background: black;
+  color: white;
+  padding: 10px 15px;
+}
+
+/* ❌ Error text */
+.error {
+  color: red;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* ⏳ Loading */
+.loading {
+  text-align: center;
+  margin-top: 50px;
+  font-size: 18px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background: #111;
+  color: white;
+}
+
+.nav-links {
+  display: flex;
+  gap: 15px;
+}
+
+.nav-links a {
+  color: white;
+}
+
+/* 🛒 Cart badge */
+.cart-badge {
+  background: red;
+  color: white;
+  border-radius: 50%;
+  padding: 3px 7px;
+  font-size: 12px;
+  margin-left: 5px;
+}
+
+
+
+
+
+
+
+
+
+.product-card {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  text-align: center;
+  transition: 0.2s ease;
+}
+
+.product-card:hover {
+  transform: scale(1.02);
+}
+
+.product-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+}
+
+.product-title {
+  font-size: 14px;
+  margin: 10px 0;
+}
+
+.product-price {
+  font-weight: bold;
+  margin: 5px 0;
+}
+
+.add-to-cart-btn {
+  background: #000;
+  color: white;
+  padding: 8px 10px;
+  margin-top: 10px;
+  width: 100%;
+}
+
+
+.cart-container {
+  padding: 20px;
+}
+
+.cart-item {
+  display: flex;
+  gap: 15px;
+  background: white;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+}
+
+.cart-item img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+
+.cart-summary {
+  margin-top: 20px;
+  text-align: right;
+}
+
+.checkout-btn {
+  background: black;
+  color: white;
+  padding: 10px 15px;
+}
+
+
+import "./styles/global.css";
+
+
+
+
+
+import "../../styles/product.css";
+import "../../styles/cart.css";

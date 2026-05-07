@@ -1,0 +1,127 @@
+// src/components/Navbar/Navbar.jsx
+
+import React, { useContext, useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { FaShoppingCart, FaUserCircle, FaBars, FaTimes } from 'react-icons/fa';
+
+import { CartContext } from '../../contexts/CartContext';
+import { AuthContext } from '../../contexts/AuthContext';
+
+import './Navbar.css';
+
+function Navbar() {
+  const { cartItems } = useContext(CartContext);
+  const { user, logout } = useContext(AuthContext);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const navigate = useNavigate();
+
+  // Total Cart Quantity
+  const totalItems = cartItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
+
+  // Logout Handler
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  // Toggle Mobile Menu
+  const toggleMenu = () => {
+    setMenuOpen(!menuOpen);
+  };
+
+  return (
+    <header className="navbar">
+      <div className="navbar-container">
+
+        {/* Logo */}
+        <Link to="/" className="navbar-logo">
+          ShopEase
+        </Link>
+
+        {/* Mobile Menu Button */}
+        <button className="menu-btn" onClick={toggleMenu}>
+          {menuOpen ? <FaTimes /> : <FaBars />}
+        </button>
+
+        {/* Navigation Links */}
+        <nav className={`navbar-links ${menuOpen ? 'active' : ''}`}>
+
+          <NavLink
+            to="/"
+            className={({ isActive }) =>
+              isActive ? 'nav-link active-link' : 'nav-link'
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            Home
+          </NavLink>
+
+          <NavLink
+            to="/cart"
+            className={({ isActive }) =>
+              isActive ? 'nav-link active-link' : 'nav-link'
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <div className="cart-icon-wrapper">
+              <FaShoppingCart />
+              {totalItems > 0 && (
+                <span className="cart-count">
+                  {totalItems}
+                </span>
+              )}
+            </div>
+            Cart
+          </NavLink>
+
+          {/* User Section */}
+          {user ? (
+            <div className="user-section">
+              <span className="username">
+                <FaUserCircle className="user-icon" />
+                {user.name}
+              </span>
+
+              <button
+                className="logout-btn"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <>
+              <NavLink
+                to="/login"
+                className={({ isActive }) =>
+                  isActive ? 'nav-link active-link' : 'nav-link'
+                }
+                onClick={() => setMenuOpen(false)}
+              >
+                Login
+              </NavLink>
+
+              <NavLink
+                to="/register"
+                className={({ isActive }) =>
+                  isActive ? 'nav-link active-link' : 'nav-link'
+                }
+                onClick={() => setMenuOpen(false)}
+              >
+                Register
+              </NavLink>
+            </>
+          )}
+        </nav>
+
+      </div>
+    </header>
+  );
+}
+
+export default Navbar;

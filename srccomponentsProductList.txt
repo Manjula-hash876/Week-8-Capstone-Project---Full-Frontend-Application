@@ -1,0 +1,235 @@
+Javascript
+
+// src/components/ProductList/ProductList.jsx
+
+import React, { useEffect, useState } from 'react';
+import ProductCard from '../ProductCard/ProductCard';
+import Loader from '../Loader/Loader';
+
+import './ProductList.css';
+
+function ProductList() {
+  const [products, setProducts] = useState([]);
+  const [filteredProducts, setFilteredProducts] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+
+  const [sortOption, setSortOption] = useState('');
+
+  // Fetch Products
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  // Fetch Product Data
+  const fetchProducts = async () => {
+    try {
+      setLoading(true);
+
+      const response = await fetch(
+        'https://fakestoreapi.com/products'
+      );
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch products');
+      }
+
+      const data = await response.json();
+
+      setProducts(data);
+      setFilteredProducts(data);
+
+      // Extract Unique Categories
+      const uniqueCategories = [
+        'all',
+        ...new Set(data.map((product) => product.category)),
+      ];
+
+      setCategories(uniqueCategories);
+
+      setLoading(false);
+    } catch (err) {
+      setError(err.message);
+      setLoading(false);
+    }
+  };
+
+  // Handle Category Filter
+  const handleCategoryChange = (category) => {
+    setSelectedCategory(category);
+
+    let updatedProducts =
+      category === 'all'
+        ? [...products]
+        : products.filter(
+            (product) => product.category === category
+          );
+
+    applySorting(updatedProducts, sortOption);
+
+    setFilteredProducts(updatedProducts);
+  };
+
+  // Handle Sorting
+  const handleSortChange = (option) => {
+    setSortOption(option);
+
+    let updatedProducts = [...filteredProducts];
+
+    applySorting(updatedProducts, option);
+
+    setFilteredProducts(updatedProducts);
+  };
+
+  // Sorting Logic
+  const applySorting = (productList, option) => {
+    switch (option) {
+      case 'lowToHigh':
+        productList.sort((a, b) => a.price - b.price);
+        break;
+
+      case 'highToLow':
+        productList.sort((a, b) => b.price - a.price);
+        break;
+
+      case 'rating':
+        productList.sort(
+          (a, b) => b.rating.rate - a.rating.rate
+        );
+        break;
+
+      default:
+        break;
+    }
+  };
+
+  // Loading State
+  if (loading) {
+    return <Loader />;
+  }
+
+  // Error State
+  if (error) {
+    return (
+      <div className="error-message">
+        <h2>{error}</h2>
+      </div>
+    );
+  }
+
+  return (
+    <div className="product-list-container">
+
+      {/* Header */}
+      <div className="product-list-header">
+        <h1>Latest Products</h1>
+
+        <div className="filters">
+
+          {/* Category Filter */}
+          <select
+            value={selectedCategory}
+            onChange={(e) =>
+              handleCategoryChange(e.target.value)
+            }
+          >
+            {categories.map((category, index) => (
+              <option key={index} value={category}>
+                {category.toUpperCase()}
+              </option>
+            ))}
+          </select>
+
+          {/* Sorting */}
+          <select
+            value={sortOption}
+            onChange={(e) =>
+              handleSortChange(e.target.value)
+            }
+          >
+            <option value="">Sort By</option>
+            <option value="lowToHigh">
+              Price: Low to High
+            </option>
+            <option value="highToLow">
+              Price: High to Low
+            </option>
+            <option value="rating">
+              Top Rated
+            </option>
+          </select>
+
+        </div>
+      </div>
+
+      {/* Product Grid */}
+      <div className="product-grid">
+        {filteredProducts.length > 0 ? (
+          filteredProducts.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+            />
+          ))
+        ) : (
+          <h2>No Products Found</h2>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default ProductList;
+
+
+CSS
+
+.product-list-container {
+  padding: 20px;
+}
+
+.controls {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.controls select {
+  padding: 8px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.loading {
+  text-align: center;
+  font-size: 18px;
+  padding: 40px;
+}
+
+.error {
+  color: red;
+  text-align: center;
+  padding: 40px;
+}
+
+
+
+
+
+
+
+
+
+
+
+

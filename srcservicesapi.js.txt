@@ -1,0 +1,52 @@
+import { useState, useEffect } from "react";
+import { fetchProducts, fetchProductById } from "../services/api";
+
+/**
+ * 🛍️ Custom hook for product data management
+ * Handles:
+ * - Product listing
+ * - Single product fetch (optional use)
+ * - Loading state
+ * - Error handling
+ */
+
+export const useProducts = (productId = null) => {
+  const [products, setProducts] = useState([]);
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // 📦 Fetch all products or single product
+  useEffect(() => {
+    const loadData = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        // 🧠 If productId exists → fetch single product
+        if (productId) {
+          const data = await fetchProductById(productId);
+          setProduct(data);
+        } 
+        // 🛍️ Otherwise fetch all products
+        else {
+          const data = await fetchProducts();
+          setProducts(data);
+        }
+      } catch (err) {
+        setError("Failed to fetch product data. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, [productId]);
+
+  return {
+    products,
+    product,
+    loading,
+    error
+  };
+};

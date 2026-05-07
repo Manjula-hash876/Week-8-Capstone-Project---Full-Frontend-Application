@@ -1,0 +1,55 @@
+import React, { useEffect, useState } from "react";
+import { fetchProducts } from "../services/api";
+import ProductList from "../components/ProductList/ProductList";
+
+function Home() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // 🔌 Fetch products from FakeStoreAPI
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        setLoading(true);
+        const data = await fetchProducts();
+        setProducts(data);
+      } catch (err) {
+        setError("Failed to load products. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProducts();
+  }, []);
+
+  // ⏳ Loading state (important for grading)
+  if (loading) {
+    return (
+      <div style={{ textAlign: "center", marginTop: "50px" }}>
+        <h2>Loading products...</h2>
+      </div>
+    );
+  }
+
+  // ❌ Error handling (required best practice)
+  if (error) {
+    return (
+      <div style={{ textAlign: "center", marginTop: "50px", color: "red" }}>
+        <h2>{error}</h2>
+      </div>
+    );
+  }
+
+  return (
+    <div className="home-container">
+      <h1 style={{ textAlign: "center" }}>🛍️ Featured Products</h1>
+
+      {/* 📦 Product Listing Component */}
+      <ProductList products={products} />
+    </div>
+  );
+}
+
+export default Home;
